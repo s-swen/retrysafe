@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "questions": [
+    {
+      "id": "q1",
+      "title": "Q1",
+      "prompt": {
+        "en": "What must be atomic for a retry to return an existing issue reliably?"
+      },
+      "answer": "for a retry to return an existing issue reliably, the read, modify, and write block must be in a synchronized block, which is why I used a lock to guard the create, so that the sequence is atomic. For concurrency retries, a thread that is currently holding the lock will create the issue, the other ones will be waiting for the lock, at no point will other threads be able to swoop in and update a staled state. After the thread is done with writing and release the lock, returns 201, the other threads will be able to compete for it, see that idempotency key exists, and return the already wrote state and a 200."
+    },
+    {
+      "id": "q2",
+      "title": "Q2",
+      "prompt": {
+        "en": "How would you expire idempotency keys without breaking clients?"
+      },
+      "answer": "I would prioritized idempotency key that haven't been accessed for a while, to expire an idempotency key, I would wrap a read and delete in a atomic synchonized block. "
+    },
+    {
+      "id": "q3",
+      "title": "Q3",
+      "prompt": {
+        "en": "Compare optimistic version checks with database row locking."
+      },
+      "answer": "OCC is when we use a version number/ conditional update for the write, if the version number doesn't match, we retry, this doesn't involve a lock, so this can help with the throughput. for a row lock, no other transaction can modify the row if another is holding the lock, this achieves maximum consistency but might limit thoughput. "
+    }
+  ]
+}
