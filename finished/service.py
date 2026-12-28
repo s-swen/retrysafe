@@ -100,13 +100,13 @@ class IssueService:
     ) -> dict:
         self._validate_member(user, project)
         with self._lock:
+            issue = self.project_issues[project].get(issue_id)
+            if issue is None:
+                raise ServiceError(404, "issue_not_found")
             if status not in ("open", "closed"):
                 raise ServiceError(400, "invalid_input")
             if type(version) is not int or version <= 0:
                 raise ServiceError(400, "invalid_input")
-            issue = self.project_issues[project].get(issue_id)
-            if issue is None:
-                raise ServiceError(404, "issue_not_found")
             if issue["version"] != version:
                 raise ServiceError(409, "version_conflict")
             if issue["status"] == status:
