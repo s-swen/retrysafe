@@ -31,7 +31,7 @@ class FeedbackRegressionTests(unittest.TestCase):
 
     def test_create_authorization_precedes_invalid_payload_validation(self) -> None:
         with self.assertRaises(ServiceError) as error:
-            self.service.create("carol", "demo", {}, "bad key")
+            self.service.create("carol", "demo", {}, "k" * 65)
 
         self.assertEqual(error.exception.status, 404)
         self.assertEqual(error.exception.code, "project_not_found")
