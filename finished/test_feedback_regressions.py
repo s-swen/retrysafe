@@ -18,23 +18,23 @@ class FeedbackRegressionTests(unittest.TestCase):
         with self.assertRaises(ServiceError) as missing_issue:
             self.service.transition("alice", "demo", 999, "archived", True)
 
-        self.assertEqual(getattr(missing_issue.exception.status), 404)
-        self.assertEqual(getattr(missing_issue.exception.code), "issue_not_found")
+        self.assertEqual(missing_issue.exception.status, 404)
+        self.assertEqual(missing_issue.exception.code, "issue_not_found")
 
         _, issue = self.service.create("alice", "demo", {"title": "Existing"})
         issue_id: int = cast(int, issue["id"])
         with self.assertRaises(ServiceError) as invalid_status:
             self.service.transition("alice", "demo", issue_id, "archived", 1)
 
-        self.assertEqual(getattr(invalid_status.exception.status), 400)
-        self.assertEqual(getattr(invalid_status.exception.code), "invalid_input")
+        self.assertEqual(invalid_status.exception.status, 400)
+        self.assertEqual(invalid_status.exception.code, "invalid_input")
 
     def test_create_authorization_precedes_invalid_payload_validation(self) -> None:
         with self.assertRaises(ServiceError) as error:
             self.service.create("carol", "demo", {}, "bad key")
 
-        self.assertEqual(getattr(error.exception.status), 404)
-        self.assertEqual(getattr(error.exception.code), "project_not_found")
+        self.assertEqual(error.exception.status, 404)
+        self.assertEqual(error.exception.code, "project_not_found")
 
     def test_idempotent_replay_returns_current_issue_state_after_transition(self) -> None:
         create_payload: dict[str, str] = {"title": "Retry me"}
